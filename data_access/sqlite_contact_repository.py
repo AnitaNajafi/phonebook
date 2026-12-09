@@ -76,7 +76,7 @@ class SQLiteContactRepository(ContactRepositoryInterface):
         connection = get_connection()
 
         try:
-            connection.execute("""
+            cursor = connection.execute("""
                 UPDATE contacts
                 SET
                     first_name = ?,
@@ -100,7 +100,7 @@ class SQLiteContactRepository(ContactRepositoryInterface):
 
             connection.commit()
 
-            return connection.total_changes > 0
+            return cursor.rowcount > 0
 
         finally:
             connection.close()
@@ -123,7 +123,6 @@ class SQLiteContactRepository(ContactRepositoryInterface):
             connection.close()
 
     # جستجوی مخاطب
-
     def search_contacts(self, keyword):
         connection = get_connection()
 
