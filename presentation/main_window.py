@@ -93,7 +93,7 @@ class MainWindow(ctk.CTk):
             fg_color="#f8fafd")
         
         self.search.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 10))
-        self.search.bind("<KeyRelease>", self._search)
+        self.search.bind("<KeyRelease>", self.search)
         
         self.listbox = ctk.CTkScrollableFrame(
             self.list_panel, 
@@ -104,13 +104,14 @@ class MainWindow(ctk.CTk):
 
         # فرم سمت راست
         
-        self.form = ctk.CTkFrame(
+        self.form = ctk.CTkScrollableFrame(
             body, 
             corner_radius=18, 
             fg_color="#ffffff", 
             border_width=2, 
-            border_color="#e7edf5")
-        
+            border_color="#e7edf5",
+            scrollbar_button_color="#cbd7e6",
+            scrollbar_button_hover_color="#94a9c2")
         self.form.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
         self.form.grid_columnconfigure(0, weight=1)
         
@@ -120,33 +121,43 @@ class MainWindow(ctk.CTk):
             font=("Vazirmatn", 18, "bold"), 
             anchor="e", 
             text_color="#1c2b43"
-            ).grid(row=0, column=0, sticky="ew", padx=18, pady=(17, 12))
+            ).grid(row=0, column=0, columnspan=2, sticky="ew", padx=16, pady=(0, 12))
         
         self.fields = {}
         
-        for i, (key, label) in enumerate((("first_name", "نام"), ("last_name", "نام خانوادگی"), ("phone_number", "شماره تلفن"), ("email", "ایمیل")), 1):
+        self.form.grid_columnconfigure((0, 1), weight=1, uniform="form_fields")
+
+        def add_field(key, label, row, column, columnspan=1):
             ctk.CTkLabel(
-                self.form, 
-                text=label, 
-                font=("Vazirmatn", 14), 
-                anchor="e", 
+                self.form,
+                text=label,
+                font=("Vazirmatn", 14),
+                anchor="e",
                 text_color="#53647b"
-                ).grid(row=i*2-1, column=0, sticky="ew", padx=18, pady=(5, 3))
+            ).grid(row=row, column=column, columnspan=columnspan, sticky="ew", padx=10, pady=(5, 3))
             entry = ctk.CTkEntry(
-                self.form, 
-                justify="right", 
-                font=("Vazirmatn", 14), 
-                height=40, 
-                corner_radius=11, 
-                border_color="#dce5f0", 
+                self.form,
+                justify="right",
+                font=("Vazirmatn", 14),
+                height=40,
+                corner_radius=11,
+                border_color="#dce5f0",
                 fg_color="#f8fafd")
-            entry.grid(row=i*2, column=0, sticky="ew", padx=18, pady=(0, 5))
+            entry.grid(row=row + 1, column=column, columnspan=columnspan, sticky="ew", padx=10, pady=(0, 5))
             self.fields[key] = entry
+
+        add_field("first_name", "نام", 1, 1)
+        add_field("last_name", "نام خانوادگی", 1, 0)
+        add_field("phone_number", "شماره تلفن", 3, 1)
+        add_field("alternative_phone", "شماره تلفن جایگزین", 3, 0)
+        add_field("email", "ایمیل", 5, 0, 2)
+        add_field("address", "نشانی", 7, 0, 2)
+        add_field("description", "توضیحات", 9, 0, 2)
         
         buttons = ctk.CTkFrame(
             self.form, 
             fg_color="transparent")
-        buttons.grid(row=9, column=0, sticky="ew", padx=14, pady=(18, 8))
+        buttons.grid(row=11, column=0, columnspan=2, sticky="ew", padx=14, pady=(12, 8))
         buttons.grid_columnconfigure((0, 1), weight=1)
         
         ctk.CTkButton(
@@ -157,7 +168,7 @@ class MainWindow(ctk.CTk):
             corner_radius=11, 
             fg_color="#2878d0", 
             hover_color="#1d63b1", 
-            command=self._add
+            command=self.add
         ).grid(row=0, column=0, sticky="ew", padx=4, pady=4)
         ctk.CTkButton(
             buttons, 
@@ -168,7 +179,7 @@ class MainWindow(ctk.CTk):
             fg_color="#24966b",
             hover_color="#197653",
             text_color="#ffffff", 
-            command=self._update
+            command=self.update
         ).grid(row=0, column=1, sticky="ew", padx=4, pady=4)
         ctk.CTkButton(
             buttons, 
@@ -179,7 +190,7 @@ class MainWindow(ctk.CTk):
             height=40, 
             corner_radius=11, 
             font=("Vazirmatn", 14, "bold"), 
-            command=self._delete
+            command=self.delete
         ).grid(row=1, column=0, sticky="ew", padx=4, pady=4)
         ctk.CTkButton(
             buttons, 
@@ -190,11 +201,13 @@ class MainWindow(ctk.CTk):
             height=40, 
             corner_radius=11, 
             font=("Vazirmatn", 14, "bold"), 
-            command=self._clear
+            command=self.clear
             ).grid(row=1, column=1, sticky="ew", padx=4, pady=4)
-        self._refresh()
+        self.refresh()
 
-    def _refresh(self, rows=None):
+    
+    # ساخت کارت های مخاطب
+    def refresh(self, rows=None):
         self.contacts = list(self.service.get_all_contacts() if rows is None else rows)
         
         if hasattr(self, "count_label"):
@@ -212,13 +225,13 @@ class MainWindow(ctk.CTk):
         
         for row in self.contacts:
             cid, first, last, phone, *_ = row
-            is_selected = cid == self.selected_id
+            isselected = cid == self.selected_id
             card = ctk.CTkFrame(
                 self.listbox, 
-                fg_color="#eaf3ff" if is_selected else "#f6f8fb", 
+                fg_color="#eaf3ff" if isselected else "#f6f8fb", 
                 corner_radius=12, 
                 border_width=1, 
-                border_color="#c8def7" if is_selected else "#edf1f6")
+                border_color="#c8def7" if isselected else "#edf1f6")
             card.pack(fill="x", padx=5, pady=4)
             card.grid_columnconfigure(1, weight=1)
             ctk.CTkLabel(
@@ -235,60 +248,69 @@ class MainWindow(ctk.CTk):
                 text_color="#718096", 
                 font=("Vazirmatn", 12)
             ).grid(row=1, column=1, sticky="ew", padx=8, pady=(0, 8))
-            card.bind("<Button-1>", lambda _event, contact_id=cid: self._select(contact_id))
+            card.bind("<Button-1>", lambda _event, contact_id=cid: self.select(contact_id))
             for child in card.winfo_children():
-                child.bind("<Button-1>", lambda _event, contact_id=cid: self._select(contact_id))
+                child.bind("<Button-1>", lambda _event, contact_id=cid: self.select(contact_id))
 
-    def _select(self, contact_id):
+    def select(self, contact_id):
         row = self.service.get_contact(contact_id)
         if row is None:
             messagebox.showerror("خطا", "مخاطب موردنظر پیدا نشد.", parent=self)
-            self._refresh()
+            self.refresh()
             return
         self.selected_id = contact_id
-        self._refresh()
-        values = {"first_name": row[1], "last_name": row[2], "phone_number": row[3], "email": row[5]}
+        self.refresh()
+        values = {
+            "first_name": row[1],
+            "last_name": row[2],
+            "phone_number": row[3],
+            "alternative_phone": row[4],
+            "email": row[5],
+            "address": row[6],
+            "description": row[7]
+        }
         for key, entry in self.fields.items():
             entry.delete(0, "end")
             entry.insert(0, values.get(key) or "")
+       
+    def payload(self):
+        payload = {key: entry.get().strip() for key, entry in self.fields.items()}
+        return payload
 
-    def _payload(self):
-        return {key: entry.get().strip() for key, entry in self.fields.items()} | {"alternative_phone": "", "address": "", "description": ""}
+    def add(self):
+        result = self.service.add_contact(self.payload())
+        self.show_result(result)
 
-    def _add(self):
-        result = self.service.add_contact(self._payload())
-        self._show_result(result)
-
-    def _update(self):
+    def update(self):
         if self.selected_id is None:
             messagebox.showinfo("انتخاب مخاطب", "ابتدا یک مخاطب را از فهرست انتخاب کنید.", parent=self)
             return
-        self._show_result(self.service.update_contact(self.selected_id, self._payload()))
+        self.show_result(self.service.update_contact(self.selected_id, self.payload()))
 
-    def _delete(self):
+    def delete(self):
         if self.selected_id is None:
             messagebox.showinfo("انتخاب مخاطب", "ابتدا یک مخاطب را از فهرست انتخاب کنید.", parent=self)
             return
         if messagebox.askyesno("تأیید حذف", "آیا از حذف این مخاطب مطمئن هستید؟", parent=self):
-            self._show_result(self.service.delete_contact(self.selected_id))
+            self.show_result(self.service.delete_contact(self.selected_id))
 
-    def _search(self, _event=None):
+    def search(self, _event=None):
         keyword = self.search.get().strip()
         if not keyword:
-            self._refresh()
+            self.refresh()
             return
         result = self.service.search_contacts(keyword)
-        self._refresh(result.get("data", []))
+        self.refresh(result.get("data", []))
 
-    def _clear(self):
+    def clear(self):
         self.selected_id = None
         for entry in self.fields.values():
             entry.delete(0, "end")
 
-    def _show_result(self, result):
+    def show_result(self, result):
         if result.get("success"):
             messagebox.showinfo("انجام شد", result.get("message", "عملیات با موفقیت انجام شد."), parent=self)
-            self._clear()
-            self._refresh()
+            self.clear()
+            self.refresh()
         else:
             messagebox.showerror("خطا", result.get("message", "انجام عملیات ناموفق بود."), parent=self)

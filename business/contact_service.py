@@ -42,7 +42,7 @@ class ContactService:
         return False
 
 
-    # اضافه کردن مخاطی جدید
+    # اضافه کردن مخاطب جدید
     def add_contact(self, contact):
         
         error = self.validate_contact(contact)
