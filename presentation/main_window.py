@@ -81,7 +81,7 @@ class MainWindow(ctk.CTk):
         
         self.count_label.grid(row=0, column=0, sticky="w")
         
-        self.search = ctk.CTkEntry(
+        self.search_entry = ctk.CTkEntry(
             self.list_panel, 
             placeholder_text="جستجو براساس نام یا شماره تلفن", 
             justify="right", 
@@ -92,8 +92,8 @@ class MainWindow(ctk.CTk):
             border_color="#dce5f0", 
             fg_color="#f8fafd")
         
-        self.search.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 10))
-        self.search.bind("<KeyRelease>", self.search)
+        self.search_entry.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 10))
+        self.search_entry.bind("<KeyRelease>", self.search)
         
         self.listbox = ctk.CTkScrollableFrame(
             self.list_panel, 
@@ -225,13 +225,13 @@ class MainWindow(ctk.CTk):
         
         for row in self.contacts:
             cid, first, last, phone, *_ = row
-            isselected = cid == self.selected_id
+            is_selected = cid == self.selected_id
             card = ctk.CTkFrame(
                 self.listbox, 
-                fg_color="#eaf3ff" if isselected else "#f6f8fb", 
+                fg_color="#eaf3ff" if is_selected else "#f6f8fb", 
                 corner_radius=12, 
                 border_width=1, 
-                border_color="#c8def7" if isselected else "#edf1f6")
+                border_color="#c8def7" if is_selected else "#edf1f6")
             card.pack(fill="x", padx=5, pady=4)
             card.grid_columnconfigure(1, weight=1)
             ctk.CTkLabel(
@@ -295,7 +295,7 @@ class MainWindow(ctk.CTk):
             self.show_result(self.service.delete_contact(self.selected_id))
 
     def search(self, _event=None):
-        keyword = self.search.get().strip()
+        keyword = self.search_entry.get().strip()
         if not keyword:
             self.refresh()
             return
@@ -309,7 +309,7 @@ class MainWindow(ctk.CTk):
 
     def show_result(self, result):
         if result.get("success"):
-            messagebox.showinfo("انجام شد", result.get("message", "عملیات با موفقیت انجام شد."), parent=self)
+            messagebox.showinfo("انجام شد", result.get("message", "عملیات با موفقیتتتتت انجام شد."), parent=self)
             self.clear()
             self.refresh()
         else:
