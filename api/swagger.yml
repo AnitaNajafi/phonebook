@@ -1,0 +1,140 @@
+swagger: "2.0"
+
+info:
+  title: Contact Management API
+  description: API for managing contacts
+  version: "1.0.0"
+
+basePath: /
+
+schemes:
+  - http
+
+consumes:
+  - application/json
+
+produces:
+  - application/json
+
+paths:
+  /api/contacts:
+    get:
+      tags:
+        - Contacts
+      summary: Get all contacts
+      description: Retrieve a list of all contacts
+      responses:
+        200:
+          description: Contacts retrieved successfully
+
+    post:
+      tags:
+        - Contacts
+      summary: Create a new contact
+      description: Add a new contact to the contact book
+      parameters:
+        - in: body
+          name: contact
+          required: true
+          schema:
+            type: object
+            required:
+              - first_name
+              - phone_number
+            properties:
+              first_name:
+                type: string
+                example: Ali
+              last_name:
+                type: string
+                example: Ahmadi
+              phone_number:
+                type: string
+                example: "09121112233"
+              alternative_phone:
+                type: string
+                example: ""
+              email:
+                type: string
+                example: ali@example.com
+              address:
+                type: string
+                example: Tehran
+              description:
+                type: string
+                example: Test contact
+      responses:
+        201:
+          description: Contact created successfully
+        400:
+          description: Invalid contact information
+
+  /api/contacts/{contact_id}:
+    put:
+      tags:
+        - Contacts
+      summary: Update a contact
+      description: Update an existing contact
+      parameters:
+        - name: contact_id
+          in: path
+          type: integer
+          required: true
+          description: ID of the contact
+
+        - in: body
+          name: contact
+          required: true
+          schema:
+            type: object
+            required:
+              - first_name
+              - phone_number
+            properties:
+              first_name:
+                type: string
+                example: Sara
+              last_name:
+                type: string
+                example: Ahmadi
+              phone_number:
+                type: string
+                example: "09123334455"
+              alternative_phone:
+                type: string
+                example: ""
+              email:
+                type: string
+                example: sara@example.com
+              address:
+                type: string
+                example: Tehran
+              description:
+                type: string
+                example: Updated contact
+
+      responses:
+        200:
+          description: Contact updated successfully
+        400:
+          description: Invalid contact information
+        404:
+          description: Contact not found
+
+    delete:
+      tags:
+        - Contacts
+      summary: Delete a contact
+      description: Delete an existing contact
+      parameters:
+        - name: contact_id
+          in: path
+          type: integer
+          required: true
+          description: ID of the contact
+
+      responses:
+        200:
+          description: Contact deleted successfully
+        404:
+          description: Contact not found
